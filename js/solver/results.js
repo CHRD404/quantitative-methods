@@ -304,30 +304,34 @@ function renderGraph(problem, result) {
     });
     const maxX = Math.max(10, ...feasibleVertices.map(p => p[0] * 1.2), ...intercepts.filter(Number.isFinite).map(v => v * 1.15));
     const maxY = Math.max(10, ...feasibleVertices.map(p => p[1] * 1.2), ...intercepts.filter(Number.isFinite).map(v => v * 1.15));
-    const clippedRegion = clipFeasibleRegion(constraints, maxX, maxY);
+    const requiredRange = Math.max(maxX, maxY);
+    const stepMagnitude = Math.pow(10, Math.floor(Math.log10(requiredRange / 10)));
+    const normalizedStep = requiredRange / 10 / stepMagnitude;
+    const axisStep = (normalizedStep <= 1 ? 1 : normalizedStep <= 2 ? 2 : normalizedStep <= 5 ? 5 : 10) * stepMagnitude;
+    const axisRange = axisStep * 10;
+    const clippedRegion = clipFeasibleRegion(constraints, axisRange, axisRange);
 
-    const W = 760, H = 470, left = 58, right = 24, top = 22, bottom = 52;
+    const W = 620, H = 620, left = 40, right = 20, top = 20, bottom = 40;
     const plotW = W - left - right, plotH = H - top - bottom;
-    const sx = x => left + (x / maxX) * plotW;
-    const sy = y => top + plotH - (y / maxY) * plotH;
-    const tickX = maxX / 5, tickY = maxY / 5;
+    const sx = x => left + ((x + axisRange) / (2 * axisRange)) * plotW;
+    const sy = y => top + plotH - ((y + axisRange) / (2 * axisRange)) * plotH;
+    const axisX = sx(0), axisY = sy(0);
     let svg = '<svg class="lp-graph" viewBox="0 0 ' + W + ' ' + H +
         '" role="img" aria-label="Linear programming graph showing constraints, feasible region, and optimal solution">';
-    for (let i = 0; i <= 5; i++) {
-        const x = i * tickX, y = i * tickY;
-        svg += '<line class="grid-line" x1="' + sx(x) + '" y1="' + top +
-            '" x2="' + sx(x) + '" y2="' + (top + plotH) + '"/>';
-        svg += '<line class="grid-line" x1="' + left + '" y1="' + sy(y) +
-            '" x2="' + (left + plotW) + '" y2="' + sy(y) + '"/>';
-        svg += '<text class="axis-tick" x="' + sx(x) + '" y="' + (top + plotH + 20) +
-            '" text-anchor="middle">' + formatNumber(x) + '</text>';
-        svg += '<text class="axis-tick" x="' + (left - 12) + '" y="' + (sy(y) + 4) +
-            '" text-anchor="end">' + formatNumber(y) + '</text>';
+    for (let i = 0; i <= 20; i++) {
+        const value = (i - 10) * axisStep;
+        const x = sx(value), y = sy(value);
+        svg += '<line class="grid-line" x1="' + x + '" y1="' + top +
+            '" x2="' + x + '" y2="' + (top + plotH) + '"/>';
+        svg += '<line class="grid-line" x1="' + left + '" y1="' + y +
+            '" x2="' + (left + plotW) + '" y2="' + y + '"/>';
+        if (i > 0 && i < 20 && i !== 10) {
+            svg += '<text class="axis-tick" x="' + x + '" y="' + (axisY + 18) +
+                '" text-anchor="middle">' + formatNumber(value) + '</text>';
+            svg += '<text class="axis-tick" x="' + (axisX - 9) + '" y="' + (y + 4) +
+                '" text-anchor="end">' + formatNumber(value) + '</text>';
+        }
     }
-    svg += '<line class="axis-line" x1="' + left + '" y1="' + top +
-        '" x2="' + left + '" y2="' + (top + plotH) + '"/>' +
-        '<line class="axis-line" x1="' + left + '" y1="' + (top + plotH) +
-        '" x2="' + (left + plotW) + '" y2="' + (top + plotH) + '"/>';
 
     if (clippedRegion.length >= 3) {
         svg += '<polygon class="feasible-region" points="' +
@@ -335,7 +339,7 @@ function renderGraph(problem, result) {
     }
 
     constraints.forEach((c, index) => {
-        const segment = lineInBounds(c.coeffs[0], c.coeffs[1], c.rhs, maxX, maxY);
+        const segment = lineInBounds(c.coeffs[0], c.coeffs[1], c.rhs, -axisRange, axisRange, -axisRange, axisRange);
         if (segment) {
             svg += '<line class="constraint-line line-' + (index % 5) +
                 '" x1="' + sx(segment[0][0]) + '" y1="' + sy(segment[0][1]) +
@@ -344,7 +348,7 @@ function renderGraph(problem, result) {
     });
 
     const objectiveValue = result.objective;
-    const objectiveSegment = lineInBounds(problem.objective[0], problem.objective[1], objectiveValue, maxX, maxY);
+    const objectiveSegment = lineInBounds(problem.objective[0], problem.objective[1], objectiveValue, -axisRange, axisRange, -axisRange, axisRange);
     if (objectiveSegment) {
         svg += '<line class="objective-line" x1="' + sx(objectiveSegment[0][0]) +
             '" y1="' + sy(objectiveSegment[0][1]) + '" x2="' +
@@ -358,15 +362,22 @@ function renderGraph(problem, result) {
     });
 
     const ox = result.solution[0], oy = result.solution[1];
-    if (ox >= 0 && oy >= 0 && ox <= maxX && oy <= maxY) {
+    if (ox >= 0 && oy >= 0 && ox <= axisRange && oy <= axisRange) {
         svg += '<circle class="optimal-point" cx="' + sx(ox) + '" cy="' + sy(oy) + '" r="7"/>' +
             '<text class="optimal-label" x="' + (sx(ox) + 10) + '" y="' + (sy(oy) - 13) +
             '">Optimal (' + formatNumber(ox) + ', ' + formatNumber(oy) + ')</text>';
     }
-    svg += '<text class="axis-title" x="' + (left + plotW / 2) + '" y="' + (H - 8) +
-        '" text-anchor="middle">x1</text>' +
-        '<text class="axis-title" transform="translate(16 ' + (top + plotH / 2) +
-        ') rotate(-90)" text-anchor="middle">x2</text></svg>';
+    svg += '<line class="axis-line" x1="' + left + '" y1="' + axisY +
+        '" x2="' + (left + plotW) + '" y2="' + axisY + '"/>' +
+        '<line class="axis-line" x1="' + axisX + '" y1="' + top +
+        '" x2="' + axisX + '" y2="' + (top + plotH) + '"/>' +
+        '<path class="axis-arrow" d="M ' + (left + plotW - 8) + ' ' + (axisY - 6) +
+        ' L ' + (left + plotW) + ' ' + axisY + ' L ' + (left + plotW - 8) + ' ' + (axisY + 6) + '"/>' +
+        '<path class="axis-arrow" d="M ' + (axisX - 6) + ' ' + (top + 8) +
+        ' L ' + axisX + ' ' + top + ' L ' + (axisX + 6) + ' ' + (top + 8) + '"/>' +
+        '<text class="axis-title" x="' + (left + plotW - 4) + '" y="' + (axisY - 10) +
+        '" text-anchor="end">x1</text>' +
+        '<text class="axis-title" x="' + (axisX + 9) + '" y="' + (top + 14) + '">x2</text></svg>';
 
     const legend = constraints.map((c, i) =>
         '<div class="graph-legend-item"><span class="legend-line line-' + (i % 5) +
@@ -382,7 +393,7 @@ function renderGraph(problem, result) {
         '<div class="graph-legend"><div class="graph-legend-item"><span class="legend-region"></span><span>Feasible region</span></div>' +
         legend + '<div class="graph-legend-item"><span class="legend-objective"></span><span>Objective function at optimum</span></div>' +
         '<div class="graph-legend-item"><span class="legend-optimal"></span><span>Optimal solution</span></div></div>' +
-        '<p class="graph-note">The graph is generated from the current two-variable LP model (x1 and x2). The plotted window is scaled to show the relevant constraint boundaries and feasible region.</p></div>';
+        '<p class="graph-note">The graph uses a centered Cartesian grid; the feasible region remains restricted to nonnegative decision-variable values.</p></div>';
 }
 
 function intersectLines(first, second) {
@@ -427,13 +438,13 @@ function clipFeasibleRegion(constraints, maxX, maxY) {
     return polygon;
 }
 
-function lineInBounds(a, b, rhs, maxX, maxY) {
+function lineInBounds(a, b, rhs, minX, maxX, minY, maxY) {
     const points = [];
-    const add = (x,y) => {
-        if (x >= -1e-7 && y >= -1e-7 && x <= maxX+1e-7 && y <= maxY+1e-7 &&
+    const add = (x, y) => {
+        if (x >= minX - 1e-7 && y >= minY - 1e-7 && x <= maxX + 1e-7 && y <= maxY + 1e-7 &&
             !points.some(p => Math.abs(p[0]-x)<1e-6 && Math.abs(p[1]-y)<1e-6)) points.push([x,y]);
     };
-    if (Math.abs(b)>1e-10) { add(0,rhs/b); add(maxX,(rhs-a*maxX)/b); }
-    if (Math.abs(a)>1e-10) { add(rhs/a,0); add((rhs-b*maxY)/a,maxY); }
+    if (Math.abs(b) > 1e-10) { add(minX, (rhs - a * minX) / b); add(maxX, (rhs - a * maxX) / b); }
+    if (Math.abs(a) > 1e-10) { add((rhs - b * minY) / a, minY); add((rhs - b * maxY) / a, maxY); }
     return points.length >= 2 ? [points[0],points[1]] : null;
 }
