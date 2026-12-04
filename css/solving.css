@@ -95,8 +95,9 @@ select.objective-operator { border: 1px solid var(--line); border-radius: 8px; b
 .graph-summary span { color:var(--positive-text); }
 .graph-scroll { width:100%; overflow-x:auto; }
 .lp-graph { display:block; width:100%; min-width:560px; height:auto; background:var(--surface); border:1px solid var(--line); border-radius:8px; }
-.lp-graph .grid-line { stroke:var(--line); stroke-width:1; opacity:.75; }
-.lp-graph .axis-line { stroke:var(--text); stroke-width:1.6; }
+.lp-graph .grid-line { stroke:var(--line); stroke-width:1; stroke-dasharray:5 4; opacity:.75; }
+.lp-graph .axis-line { stroke:var(--text); stroke-width:2; }
+.lp-graph .axis-arrow { fill:none; stroke:var(--text); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 .lp-graph .axis-tick { fill:var(--muted); font-size:11px; }
 .lp-graph .axis-title { fill:var(--text); font-size:14px; font-weight:800; }
 .lp-graph .feasible-region { fill:rgba(38,166,112,.20); stroke:rgba(38,166,112,.75); stroke-width:1.5; }
