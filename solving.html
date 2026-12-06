@@ -46,9 +46,9 @@
 					<label class="field-label">Optimization type</label>
 					<div class="optimization-fixed"><strong>Maximize (Max Z)</strong><span>Simplex maximization mode</span></div>
 
-					<label class="field-label" for="objectiveCoefficients">Objective function coefficients</label>
-					<input id="objectiveCoefficients" class="wide-coeff-input" type="text" value="3/2, 6/5" placeholder="e.g. 5, 3, 4" required>
-					<small class="hint">Enter one coefficient for each decision variable, separated by commas. Example: 3/2, 6/5, 4 represents Max Z = 3/2x1 + 6/5x2 + 4x3.</small>
+					<label class="field-label" for="objectiveCoefficients">Objective function</label>
+					<input id="objectiveCoefficients" class="wide-coeff-input" type="text" value="3/2x1 + 6/5x2" placeholder="e.g. 3x1 + 5x2" required>
+					<small class="hint">Enter the objective as an expression, such as 3x1 + 5x2. Fractions are allowed (for example, 3/2x1 + 6/5x2).</small>
 
 					<div class="constraints-heading">
 						<label class="field-label">Constraints</label>
