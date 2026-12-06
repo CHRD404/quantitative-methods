@@ -31,7 +31,7 @@ function setupSolver() {
 	}
 
 	function loadExample() {
-		document.getElementById("objectiveCoefficients").value = "3/2, 6/5";
+		document.getElementById("objectiveCoefficients").value = "3/2x1 + 6/5x2";
 		list.innerHTML = "";
 		addConstraint("2, 3", "<=", "24");
 		addConstraint("6, 3", "<=", "48");
@@ -57,7 +57,7 @@ function setupSolver() {
 	function solveProblem(event) {
 		event.preventDefault();
 		try {
-			const objective = parseCoefficients(document.getElementById("objectiveCoefficients").value, "Objective function");
+			const objective = parseObjectiveFunction(document.getElementById("objectiveCoefficients").value, "Objective function");
 			const constraints = readConstraints();
 			validateProblem(objective, constraints);
 			const problem = { mode: "max", objective, constraints };
