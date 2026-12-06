@@ -31,7 +31,8 @@ The solver turns abstract optimization concepts into a visual, interactive exper
 
 The solver is intended for small educational problems with nonnegative decision variables. The graphing view currently supports exactly two decision variables (x and y); the simplex tableau solver itself can handle the coefficient arrays supported by the solver.
 
-- Objective coefficients can be entered for `x` and `y`
+- Objective functions can be entered as expressions such as `6x + 4y` or `3x1 + 5x2`; whole numbers, decimals, fractions, and comma-separated coefficient lists are supported
+- Constraint left sides can be entered as expressions such as `5x + 3y`; choose the relation and enter the right-hand side separately
 - Objective operators support addition and subtraction
 - Constraint coefficients are entered in `x, y` order
 - Constraints can use `<=`, `>=`, or `=`
