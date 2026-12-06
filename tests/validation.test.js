@@ -11,8 +11,19 @@ vm.runInNewContext(
   { filename: "validation.js" }
 );
 
- test("parses comma-separated coefficients", () => {
+test("parses comma-separated coefficients", () => {
   assert.deepEqual(Array.from(context.parseCoefficients("3, 5", "Objective")), [3, 5]);
+  assert.deepEqual(Array.from(context.parseObjectiveFunction("3, 5", "Objective")), [3, 5]);
+});
+
+test("parses objective expressions using numbered variables", () => {
+  assert.deepEqual(Array.from(context.parseObjectiveFunction("3x1 + 5x2", "Objective")), [3, 5]);
+  assert.deepEqual(Array.from(context.parseObjectiveFunction("1/2x1 - x3", "Objective")), [0.5, 0, -1]);
+});
+
+test("rejects malformed objective expressions", () => {
+  assert.throws(() => context.parseObjectiveFunction("3x1 + nope", "Objective"), /terms such as 3x1/i);
+  assert.throws(() => context.parseObjectiveFunction("1/0x1", "Objective"), /zero denominator/i);
 });
 
 test("rejects invalid coefficients", () => {
